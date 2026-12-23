@@ -58,10 +58,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       ClipOval(
                         child: Container(
-                          width: 84,
-                          height: 84,
+                          width: 88,
+                          height: 88,
                           color: Colors.white,
-                          padding: const EdgeInsets.all(4),
+                          padding: const EdgeInsets.all(2),
                           child: Image.asset(
                             'assets/images/logo.png',
                             fit: BoxFit.contain,

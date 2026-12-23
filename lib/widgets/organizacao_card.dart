@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/organizacao_model.dart';
 import '../utils/cnpj_validator.dart';
@@ -118,6 +119,10 @@ class OrganizacaoCard extends StatelessWidget {
                   _DetailRow(
                     icon: Icons.alternate_email,
                     label: organizacao.links.instagram!,
+                    onTap: () => _abrirLink(
+                      context,
+                      _formatarUrlInstagram(organizacao.links.instagram!),
+                    ),
                   ),
                 ],
                 if (organizacao.links.site != null &&
@@ -126,22 +131,42 @@ class OrganizacaoCard extends StatelessWidget {
                   _DetailRow(
                     icon: Icons.language,
                     label: organizacao.links.site!,
+                    onTap: () => _abrirLink(context, organizacao.links.site!),
                   ),
                 ],
-                const SizedBox(height: 20),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Fechar'),
-                  ),
-                ),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _abrirLink(BuildContext context, String rawUrl) async {
+    final normalized =
+        rawUrl.startsWith('http://') || rawUrl.startsWith('https://')
+        ? rawUrl
+        : 'https://$rawUrl';
+
+    final uri = Uri.tryParse(normalized);
+    if (uri == null) return;
+
+    final abriu = await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+    if (!abriu && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o link.')),
+      );
+    }
+  }
+
+  String _formatarUrlInstagram(String input) {
+    final limpo = input.trim();
+    if (limpo.startsWith('http://') || limpo.startsWith('https://')) {
+      return limpo;
+    }
+    final handle = limpo.startsWith('@') ? limpo.substring(1) : limpo;
+    return 'https://www.instagram.com/$handle/';
   }
 
   @override
@@ -262,18 +287,44 @@ class OrganizacaoCard extends StatelessWidget {
 class _DetailRow extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 
-  const _DetailRow({required this.icon, required this.label});
+  const _DetailRow({required this.icon, required this.label, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final isLink = onTap != null;
+    final linkColor = Theme.of(context).colorScheme.primary;
+
+    final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: Colors.black54),
+        Icon(icon, size: 18, color: isLink ? linkColor : Colors.black54),
         const SizedBox(width: 8),
-        Expanded(child: Text(label)),
+        Expanded(
+          child: Text(
+            label,
+            style: isLink
+                ? TextStyle(
+                    color: linkColor,
+                    decoration: TextDecoration.underline,
+                    decorationColor: linkColor,
+                  )
+                : null,
+          ),
+        ),
       ],
+    );
+
+    if (!isLink) return content;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: content,
+      ),
     );
   }
 }

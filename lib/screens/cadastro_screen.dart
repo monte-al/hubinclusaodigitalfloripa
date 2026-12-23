@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/organizacao_model.dart';
 import '../services/organizacao_service.dart';
@@ -225,6 +226,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
                           child: TextFormField(
                             controller: _cnpjController,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9./-]'),
+                              ),
+                              LengthLimitingTextInputFormatter(18),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'CNPJ *',
                               hintText: 'Somente números ou com pontuação',
@@ -237,6 +244,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
                           child: TextFormField(
                             controller: _telefoneController,
                             keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9()\-\s+]'),
+                              ),
+                              LengthLimitingTextInputFormatter(20),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'Telefone / WhatsApp *',
                               hintText: '(48) 99999-9999',
@@ -288,6 +301,10 @@ class _CadastroScreenState extends State<CadastroScreen> {
                           width: 140,
                           child: TextFormField(
                             controller: _numeroController,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'Número *',
                             ),
@@ -328,6 +345,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
                           child: TextFormField(
                             controller: _estadoController,
                             maxLength: 2,
+                            textCapitalization: TextCapitalization.characters,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'[a-zA-Z]'),
+                              ),
+                            ],
                             decoration: const InputDecoration(
                               labelText: 'UF *',
                               counterText: '',
